@@ -27,7 +27,9 @@ Servicio de Urología · Inicio: jueves 10/12/2026 · Versión de la plantilla: 
 
 **Jueves 10/12 (HOY)**
 - ☐ Crear una carpeta en la red del hospital con acceso restringido, por ejemplo `Urología/Registro_CVNMI/`.
-- ☐ Crear **aparte** el archivo `CLAVES_UV.xlsx` (código UV ↔ NHC), protegido con contraseña. Solo lo abren los dos adjuntos.
+- ☐ Guardar `CLAVES_UV_plantilla.xlsx` como `CLAVES_UV.xlsx`, **aparte** del registro y protegido con contraseña (Archivo → Información → Proteger libro). Solo tienen la contraseña los registradores.
+- ☐ Norma para todos: **antes de registrar a un paciente, buscar su NHC en la hoja BUSCAR de CLAVES_UV**. Si ya existe, se usa el mismo código; si es nuevo, se da de alta.
+- ☐ Copia de seguridad semanal de `CLAVES_UV.xlsx` en otra carpeta restringida. Responsable: ADJ1.
 - ☐ Guardar en la carpeta la plantilla `Registro_CVNMI_v0.2.xlsx` sin tocarla: es la plantilla maestra.
 - ☐ Elegir a los dos registradores del doble registro: 1 adjunto + 1 residente.
 - ☐ Enviar un correo al **Delegado de Protección de Datos**: registro de calidad seudonimizado y uso de IA con informes desidentificados. ¿Qué herramienta está autorizada?
