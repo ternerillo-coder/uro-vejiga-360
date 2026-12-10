@@ -26,7 +26,7 @@ Comprobar antes de empezar con pacientes reales que la plantilla es **rápida, c
 | Desidentificación | Identificadores que quedan tras la herramienta automática y tras la revisión humana | **0 identificadores tras la revisión humana** |
 | Usabilidad | 3 preguntas: ¿qué campo sobra?, ¿qué falta?, ¿qué confunde? | — |
 
-Los umbrales de kappa y tiempo son una propuesta razonable, no un estándar publicado para este registro. Hay que acordarlos antes de ver los resultados.
+**Umbrales aceptados el 10/12/2026**, antes de ver los resultados. Son una decisión del servicio, no un estándar publicado. Calendario detallado: `CUADERNO_DE_RUTA`.
 
 ## Privacidad durante el piloto
 - Los días 1–5 solo se usan casos sintéticos.
