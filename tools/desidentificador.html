@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<meta name="robots" content="noindex,nofollow">
+<title>Desidentificador de informes · Registro CVNMI</title>
+<style>
+:root{--navy:#12304a;--petrol:#0b6e66;--crit:#9b2226;--bg:#f3f6f7;--line:#d3dce2}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,Segoe UI,Arial,sans-serif;background:var(--bg);color:#17212b}
+header{background:var(--navy);color:#eaf1f7;padding:14px 20px}header b{font-size:18px}header span{color:#8ef3ed}
+main{max-width:1200px;margin:0 auto;padding:16px}
+.warn{background:#f8e4e4;border:1px solid #e3b5b5;color:#5a1416;border-radius:6px;padding:10px 14px;margin-bottom:14px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:900px){.grid{grid-template-columns:1fr}}
+label{font-weight:700;display:block;margin:6px 0}
+textarea{width:100%;min-height:340px;font:13px/1.45 ui-monospace,Consolas,monospace;padding:10px;border:1px solid var(--line);border-radius:6px}
+#out{min-height:340px;background:#fff;border:1px solid var(--line);border-radius:6px;padding:10px;white-space:pre-wrap;font:13px/1.45 ui-monospace,Consolas,monospace}
+mark{background:#ffe08a;padding:0 2px;border-radius:3px}
+button{background:var(--petrol);color:#fff;border:0;border-radius:6px;padding:9px 16px;font-weight:700;cursor:pointer;margin:8px 8px 0 0}
+button:disabled{background:#9aa8b2;cursor:not-allowed}
+input[type=text]{padding:7px;border:1px solid var(--line);border-radius:6px;width:130px;font-weight:700}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:10px 0}
+.stats{font-size:13px;color:#4a5865}
+.check{background:#fff;border:1px solid var(--line);border-radius:6px;padding:10px 14px;margin-top:12px}
+.check label{font-weight:400;display:flex;gap:8px;align-items:flex-start}
+</style></head><body>
+<header><b>Desidentificador de informes</b> · <span>Registro CVNMI · URO-VEJIGA 360</span></header>
+<main>
+<div class="warn"><b>Funciona solo en este navegador, sin conexión</b>: el texto no sale del ordenador. Es una ayuda,
+<b>no una garantía</b>: detecta patrones (etiquetas, fechas, números, DNI, «Dr./Dra.»), pero <b>puede no detectar nombres
+escritos en texto libre</b>. La revisión humana es obligatoria antes de copiar el resultado a cualquier herramienta de IA.</div>
+
+<div class="row"><label for="uv" style="margin:0">Código del registro:</label>
+<input id="uv" type="text" placeholder="UV-0001" maxlength="7">
+<span class="stats">Se antepone al texto; nunca uses el NHC.</span></div>
+
+<div class="grid">
+<div><label for="src">1 · Pega el informe original (AP o quirúrgico)</label>
+<textarea id="src" placeholder="Pega aquí el texto del informe…"></textarea>
+<button id="go">Desidentificar</button><button id="clear" style="background:#56636f">Borrar todo</button></div>
+<div><label>2 · Revisa el resultado (en amarillo lo sustituido)</label>
+<div id="out" aria-live="polite"></div>
+<div class="stats" id="stats"></div></div>
+</div>
+
+<div class="check">
+<b>3 · Comprobación obligatoria antes de copiar</b>
+<label><input type="checkbox" class="ck"> He leído el resultado completo y no queda ningún nombre ni apellido (paciente, familiares ni profesionales).</label>
+<label><input type="checkbox" class="ck"> No quedan NHC, CIP, DNI, teléfonos, direcciones ni números de petición o biopsia.</label>
+<label><input type="checkbox" class="ck"> No quedan fechas completas ni datos raros que permitan identificar al paciente (profesión, localidad pequeña…).</label>
+<button id="copy" disabled>Copiar texto desidentificado</button>
+<span class="stats" id="copied"></span>
+</div>
+</main>
+<script>
+"use strict";
+const LABELS = ["paciente","nombre","apellidos?","n\\.?\\s*h\\.?\\s*c\\.?","n[ºo°]?\\s*(?:de\\s*)?historia(?:\\s*cl[ií]nica)?","historia\\s*cl[ií]nica",
+ "cip","tis","tarjeta\\s*sanitaria","dni","nie","nass","n[ºo°]?\\s*(?:de\\s*)?(?:seguridad\\s*social|ss)","fecha\\s*(?:de\\s*)?nacimiento","f\\.?\\s*nac\\.?",
+ "edad","domicilio","direcci[oó]n","localidad","poblaci[oó]n","tel[eé]fono","tlf\\.?","m[oó]vil","correo","e-?mail",
+ "m[eé]dico\\s*solicitante","solicitante","facultativo","pat[oó]logo","firmado(?:\\s*por)?","validado(?:\\s*por)?",
+ "n[ºo°]?\\s*(?:de\\s*)?petici[oó]n","n[ºo°]?\\s*(?:de\\s*)?biopsia","n[ºo°]?\\s*(?:de\\s*)?muestra","n[ºo°]?\\s*(?:de\\s*)?episodio",
+ "cama","habitaci[oó]n","centro","hospital","fecha(?:\\s*de)?\\s*(?:recepci[oó]n|informe|solicitud|validaci[oó]n|intervenci[oó]n|ingreso|alta)"];
+const MONTHS = "enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|setiembre|octubre|noviembre|diciembre";
+const RULES = [
+  // valor tras etiqueta identificativa (hasta fin de línea)
+  [new RegExp("^(\\s*(?:" + LABELS.join("|") + ")\\s*[:\\-–]\\s*)(.+)$","gim"), (m,a,b)=>a+tag("ELIMINADO",b)],
+  // profesionales
+  [/\b(Dra?\.|Doctora?|Ldo\.|Lda\.)\s+[A-ZÁÉÍÓÚÑ][\wÁÉÍÓÚÑáéíóúñ.\-]*(?:\s+[A-ZÁÉÍÓÚÑ][\wÁÉÍÓÚÑáéíóúñ\-]*){0,3}/g, m=>tag("PROFESIONAL",m)],
+  [/\b[\w.+-]+@[\w-]+\.[\w.]+\b/g, m=>tag("EMAIL",m)],
+  [/\b\d{8}\s?-?[A-HJ-NP-TV-Z]\b/g, m=>tag("DNI",m)],
+  [/\b[XYZ]\s?-?\d{7}\s?-?[A-Z]\b/g, m=>tag("NIE",m)],
+  [/\b(?:\+34\s?)?[6789]\d{2}[\s.]?\d{3}[\s.]?\d{3}\b/g, m=>tag("TELÉFONO",m)],
+  [new RegExp("\\b\\d{1,2}\\s+de\\s+(?:" + MONTHS + ")(?:\\s+de)?\\s+\\d{4}\\b","gi"), m=>tag("FECHA",m)],
+  [/\b\d{1,2}[\/.\-]\d{1,2}[\/.\-]\d{2,4}\b/g, m=>tag("FECHA",m)],
+  [/\b\d{4}[\/.\-]\d{1,2}[\/.\-]\d{1,2}\b/g, m=>tag("FECHA",m)],
+  [/\b[A-Z]{1,4}\s?-?\d{2}\s?[-\/]\s?\d{3,7}\b/g, m=>tag("Nº",m)],   // B26-01234, AP 26/1234
+  [/\b\d{6,}\b/g, m=>tag("Nº",m)],
+];
+const HOLD = "\u0001";
+let store = [];
+function tag(kind, original){ store.push(kind); return HOLD + (store.length-1) + HOLD; }
+function esc(s){ return s.replace(/[&<>]/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c])); }
+const $ = id => document.getElementById(id);
+let plain = "";
+function run(){
+  store = [];
+  let t = $("src").value.replace(/\r/g,"");
+  for (const [re, fn] of RULES) t = t.replace(re, fn);
+  const uv = $("uv").value.trim().toUpperCase();
+  const okUV = /^UV-\d{4}$/.test(uv);
+  const head = okUV ? "[" + uv + "]\n" : "";
+  plain = head + t.replace(new RegExp(HOLD + "(\\d+)" + HOLD, "g"), (m,i)=>"[" + store[+i] + "]");
+  $("out").innerHTML = esc(head) + esc(t).replace(new RegExp(HOLD + "(\\d+)" + HOLD, "g"), (m,i)=>"<mark>[" + store[+i] + "]</mark>");
+  const counts = store.reduce((o,k)=>(o[k]=(o[k]||0)+1,o),{});
+  $("stats").textContent = store.length ? "Sustituciones: " + Object.entries(counts).map(([k,v])=>k+" ×"+v).join(" · ")
+    : "Sin sustituciones automáticas: revisa con más cuidado.";
+  if (!okUV && uv) $("stats").textContent += " · ⚠ Código no válido (formato UV-0001).";
+  document.querySelectorAll(".ck").forEach(c=>c.checked=false); gate();
+}
+function gate(){ $("copy").disabled = !plain || ![...document.querySelectorAll(".ck")].every(c=>c.checked); }
+$("go").onclick = run;
+document.querySelectorAll(".ck").forEach(c=>c.onchange = gate);
+$("copy").onclick = async ()=>{
+  try { await navigator.clipboard.writeText(plain); $("copied").textContent = "Copiado."; }
+  catch(e){ const r=document.createRange(); r.selectNodeContents($("out")); const s=getSelection(); s.removeAllRanges(); s.addRange(r);
+    $("copied").textContent = "Selecciona y copia con Ctrl+C."; }
+};
+$("clear").onclick = ()=>{ $("src").value=""; $("out").textContent=""; $("stats").textContent=""; $("copied").textContent=""; plain=""; gate(); };
+</script>
+</body></html>

@@ -12,7 +12,7 @@ from openpyxl.formatting.rule import FormulaRule
 from openpyxl.comments import Comment
 from openpyxl.chart import BarChart, Reference
 
-VERSION = "v0.1"
+VERSION = "v0.2"
 FIRST, LAST = 5, 1004          # filas de datos
 FONT = "Arial"
 
@@ -82,7 +82,7 @@ COLS = [
     ("Técnica", "RTU", "Tecnica", 12, ""),
     ("Imagen", "RTU", "Imagen", 12, ""),
     ("Resección completa", "RTU", "SiNoDudoso", 10, ""),
-    ("Instilación postop. inmediata", "RTU", "IPOP", 16, "IPOP: instilación única de QT en las primeras horas."),
+    ("Instilación postop. inmediata", "RTU", "IPOP", 16, "IPOP: instilación única de QT en las primeras horas. 'No aplica' = no indicada (sospecha de alto riesgo o infiltrante, solo biopsia, sin tumor). 'No – otro motivo' = indicada pero no puesta (cuenta como incumplimiento)."),
     ("Complicación", "RTU", "Complicacion", 15, ""),
     ("Resultado AP", "Anatomía patológica", "AP", 16, ""),
     ("pT", "Anatomía patológica", "pT", 12, ""),
@@ -194,14 +194,14 @@ def build(demo=False):
     # tabla de plazos objetivo (editable)
     header_cell(wsl["AD2"], "Prioridad", "9B2226", 9)
     header_cell(wsl["AE2"], "Objetivo (días)", "9B2226", 9)
-    for i, (p, d) in enumerate([("Alta", 14), ("Media", 30), ("Baja", 60)], 3):
+    for i, (p, d) in enumerate([("Alta", 30), ("Media", 30), ("Baja", 30)], 3):
         wsl[f"AD{i}"] = p
         wsl[f"AE{i}"] = d
         wsl[f"AE{i}"].fill = YELLOW
         wsl[f"AE{i}"].font = F(color="0000FF")
     wsl["AE3"].comment = Comment(
-        "Plazos PROVISIONALES puestos como ejemplo. No proceden de ninguna guía: "
-        "deben consensuarse en el servicio antes de usar el indicador.", "URO-VEJIGA 360")
+        "PILOTO: 30 días para todas las prioridades (decisión del servicio, 10/12/2026). "
+        "No procede de ninguna guía; diferenciar por prioridad tras el piloto.", "URO-VEJIGA 360")
     wsl["AD7"] = "Celdas amarillas = editables (objetivos del servicio)."
     wsl["AD7"].font = F(italic=True, size=9)
     wsl.column_dimensions["AD"].width = 12
@@ -421,7 +421,7 @@ def build(demo=False):
     ind("Pendientes de RTU en quirófano (hoy)",
         f'=SUMPRODUCT(({fi}<>"")*({fr}="")*(({dest}="")+({dest}="RTU en quirófano")))')
     ind("Pendientes fuera de plazo", f'=COUNTIF({E("Plazo")},"Fuera de plazo (pendiente)")',
-        note="Plazos objetivo en hoja Listas (AE3:AE5): PROVISIONALES, a consensuar.")
+        note="Plazo piloto: 30 días para todas las prioridades (hoja Listas AE3:AE5).")
     for p in ("Alta", "Media", "Baja"):
         ind(f"Días medios hasta realización · prioridad {p}",
             f'=IFERROR(AVERAGEIFS({E("Días en lista")},{E("Prioridad asignada")},"{p}",{fr},"<>"),"")',
@@ -546,7 +546,7 @@ def build(demo=False):
         ("• Riesgo EAU sugerido: grupos EAU 2021 (OMS 2004/2022) para tumores PRIMARIOS; factores: edad >70, múltiple, ≥3 cm.", {}),
         ("  Variante histológica o ILV → muy alto. Recidivas: clasificar manualmente. Sin CIS de uretra prostática (no se registra).", {}),
         ("• Re-RTU por criterio EAU: resección incompleta o dudosa, pT1, o sin detrusor (salvo TaLG/PUNLMP y CIS aislado).", {}),
-        ("• Los plazos objetivo por prioridad (hoja Listas) son PROVISIONALES y no proceden de ninguna guía.", {}),
+        ("• Plazo objetivo en el PILOTO: 30 días para todas las prioridades (hoja Listas). Decisión del servicio, no de una guía.", {}),
         ("• Verificar estas reglas contra el texto completo EAU NMIBC 2026 antes de usar los indicadores.", dict(bold=True)),
         ("", {}),
         ("Estado: prototipo " + VERSION + " sin validación. Herramienta de auditoría, no producto sanitario.", dict(italic=True, color="9B2226")),

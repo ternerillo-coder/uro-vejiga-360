@@ -17,9 +17,14 @@ Cuaderno de decisiones. Se actualiza en cada iteración.
 - A la IA solo se envían exportaciones sin tabla de claves o datos agregados.
 - Pendiente: comunicación al DPD del SESCAM y decidir si se tramita ante el CEIm, necesario si se quiere publicar.
 
+## Decisiones (10/12/2026, 2ª ronda)
+- Plazo objetivo durante el piloto: **30 días para todas las prioridades** → plantilla v0.2.
+- Los informes de texto **sí se pueden extraer y desidentificar** → `tools/desidentificador.html` (sin conexión) + `docs/PROMPT_EXTRACCION_AP.md`.
+- Piloto de **2 semanas** → `docs/piloto/` (protocolo, 10 casos sintéticos y clave de respuestas).
+
 ## Pendiente de decidir
-1. Plazos objetivo por prioridad (ahora provisionales: 14 / 30 / 60 días; **no proceden de ninguna guía**).
+1. Plazos diferenciados por prioridad cuando acabe el piloto (ahora 30 días para todas).
 2. Estándares del servicio para cada indicador (columna D del Panel).
 3. Verificar las reglas (re-RTU, grupos de riesgo, fulguración y vigilancia) contra el texto completo de la guía EAU NMIBC 2026.
-4. Circuito de extracción de informes de AP: cómo desidentificarlos antes de pasarlos a la IA.
-5. Prueba piloto: 2 semanas, concordancia entre registradores (doble registro de 10 casos).
+4. Qué herramienta de IA autoriza el DPD para informes desidentificados.
+5. Umbrales para seguir tras el piloto (kappa y tiempo), a acordar antes de ver los resultados.
