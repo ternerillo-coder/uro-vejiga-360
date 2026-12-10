@@ -62,12 +62,19 @@ Servicio de Urología · Inicio: jueves 10/12/2026 · Versión de la plantilla: 
 **Miércoles 23/12 · Cierre del piloto**
 - ☐ Sesión de 30 minutos: resultados del piloto y foto de la lista.
 - ☐ Decidir si se sigue, con los criterios aceptados (kappa ≥ 0,8 · ≤ 2 minutos · 0 fugas de identificadores).
+- ☐ Revisar con **enfermería de urología** el módulo de instilaciones (plantilla v0.3):
+  - validar los esquemas de BCG;
+  - definir el esquema de MMC (hoja Listas, celdas AH3 y AH4);
+  - completar los [corchetes] de las hojas informativas para el paciente;
+  - decidir quién crea el plan y quién imprime la ficha.
 - ☐ **Primera acción inmediata:** revisar en sesión a los pacientes marcados «Valorar consulta» y decidir cuáles salen del quirófano.
 
 ---
 
 ## FASE 1 · Registro real (enero – marzo 2027)
+- ☐ **Desde el 07/01/2027 se usa la plantilla v0.3**, que añade el módulo de instilaciones. Se copian a ella los datos de la v0.2.
 - ☐ Registro continuo: cada indicación nueva, cada RTU, cada informe de AP y cada cistoscopia o instilación.
+- ☐ Cada indicación de BCG o MMC: se crea un plan en la hoja Instilaciones, se imprime la ficha del paciente y se le entrega junto con su hoja informativa.
 - ☐ **Primer lunes de cada mes:** un adjunto revisa la calidad del dato (celdas vacías, riesgo sin validar) durante 15 minutos.
 - ☐ **Corte mensual:** enviar el Panel a Claude, que devuelve un informe breve con tendencias y alertas.
 - ☐ Fijar los **estándares del servicio** de cada indicador (columna D del Panel) antes del 31/01/2027, antes de ver los resultados de la auditoría.

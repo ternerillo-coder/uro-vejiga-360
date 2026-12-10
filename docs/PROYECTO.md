@@ -26,9 +26,20 @@ Cuaderno de decisiones. Se actualiza en cada iteración.
 - Umbrales aceptados: kappa ≥ 0,8 (AP y riesgo), mediana ≤ 2 min por episodio y 0 identificadores tras la revisión humana.
 - El piloto **empieza hoy, 10/12/2026**; cierre el 23/12/2026. Calendario: `docs/CUADERNO_DE_RUTA.md`.
 
+## Decisiones (10/12/2026, 4ª ronda · petición del jefe de servicio)
+- **Módulo de instilaciones (v0.3)**, en uso desde el 07/01/2027:
+  - hoja Instilaciones enlazada con cada episodio (AP y riesgo);
+  - calendario de BCG según la propuesta EAU (inducción + SWOG, 1 o 3 años);
+  - MMC con el esquema que fije el servicio;
+  - cumplimiento y «BCG adecuado» (FDA 2018/IBCG);
+  - alertas de coherencia entre riesgo y fármaco.
+- La gestión la lleva **enfermería de urología**.
+- Para el paciente: ficha-calendario **sin nombre** (se escribe a mano) y hoja informativa de BCG o MMC, en borrador para validar.
+
 ## Pendiente de decidir
 1. Plazos diferenciados por prioridad cuando acabe el piloto (ahora 30 días para todas).
 2. Estándares del servicio para cada indicador (columna D del Panel).
 3. Verificar las reglas (re-RTU, grupos de riesgo, fulguración y vigilancia) contra el texto completo de la guía EAU NMIBC 2026.
 4. Qué herramienta de IA autoriza el DPD para informes desidentificados.
+5. Validar los esquemas de BCG, definir el de MMC y completar las hojas para el paciente (con enfermería, antes del 23/12).
 

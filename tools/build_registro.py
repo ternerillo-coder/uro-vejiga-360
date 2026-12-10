@@ -12,7 +12,7 @@ from openpyxl.formatting.rule import FormulaRule
 from openpyxl.comments import Comment
 from openpyxl.chart import BarChart, Reference
 
-VERSION = "v0.2"
+VERSION = "v0.3"
 FIRST, LAST = 5, 1004          # filas de datos
 FONT = "Arial"
 
@@ -45,7 +45,7 @@ LISTAS = {
     "Riesgo": ["Bajo", "Intermedio", "Alto", "Muy alto"],
     "Plan": ["Ninguno", "QT intravesical", "BCG", "Cistectomía", "Ensayo clínico", "Otro"],
     "Evento": ["Cistoscopia flexible", "Citología", "BCG inducción (dosis)", "BCG mantenimiento (dosis)",
-               "QT intravesical (dosis)", "Fulguración en consulta", "Quimioablación", "Uro-TC", "Otro"],
+               "QT intravesical inducción (dosis)", "QT intravesical mantenimiento (dosis)", "Fulguración en consulta", "Quimioablación", "Uro-TC", "Otro"],
     "Resultado": ["Normal", "Sospecha de recidiva", "Recidiva confirmada", "Progresión",
                   "Dosis administrada", "Suspendido – toxicidad", "Suspendido – desabastecimiento", "No aplica"],
 }
@@ -98,6 +98,7 @@ COLS = [
     ("Re-RTU por criterio EAU", "Riesgo y plan", "formula", 10, "AUTO. Sí si: resección incompleta/dudosa, pT1, o sin detrusor (salvo TaLG/PUNLMP y CIS aislado)."),
     ("Plan adyuvante", "Riesgo y plan", "Plan", 14, ""),
     ("Observaciones (SIN datos identificativos)", "Otros", "text", 30, "Prohibido: nombres, NHC, fechas de nacimiento, lugares, profesiones raras."),
+    ("Clave episodio", "Otros", "formula", 12, "AUTO. ID#episodio: enlaza con la hoja Instilaciones."),
 ]
 L = {}  # cabecera -> letra
 from openpyxl.utils import get_column_letter
@@ -151,6 +152,7 @@ def formulas(r):
                                    f'+({tam}="≥3 cm"))'),
         "Riesgo EAU sugerido": "=" + riesgo,
         "Re-RTU por criterio EAU": "=" + rertu,
+        "Clave episodio": f'=IF(OR({g("ID paciente")}="",{g("Nº episodio")}=""),"",{g("ID paciente")}&"#"&{g("Nº episodio")})',
     }
 
 
@@ -549,6 +551,13 @@ def build(demo=False):
         ("• Plazo objetivo en el PILOTO: 30 días para todas las prioridades (hoja Listas). Decisión del servicio, no de una guía.", {}),
         ("• Verificar estas reglas contra el texto completo EAU NMIBC 2026 antes de usar los indicadores.", dict(bold=True)),
         ("", {}),
+        ("INSTILACIONES (v0.3)", dict(bold=True, color="6A3D8F")),
+        ("• Hoja Instilaciones: una fila por plan (BCG/MMC). Toma AP y riesgo de Episodios por código + nº episodio y calcula el calendario.", {}),
+        ("• BCG: inducción 6 semanales + mantenimiento SWOG (meses 3, 6, 12, 18, 24, 30, 36). 1 año (intermedio) o 3 años (alto). Propuesta EAU para validar.", {}),
+        ("• MMC: el esquema lo define el servicio en Listas (AH3-AH4); vacío hasta entonces.", {}),
+        ("• Cada dosis administrada o suspendida se registra en Seguimiento → cumplimiento y 'BCG adecuado' (FDA 2018/IBCG: ≥5/6 + ≥2/3).", {}),
+        ("• Hoja Ficha_paciente: escribir código y episodio → calendario imprimible SIN nombre (se escribe a mano). Fechas orientativas.", {}),
+        ("", {}),
         ("Estado: prototipo " + VERSION + " sin validación. Herramienta de auditoría, no producto sanitario.", dict(italic=True, color="9B2226")),
     ]
     for i, (t, st) in enumerate(lines, 1):
@@ -559,6 +568,10 @@ def build(demo=False):
     # colores de pestañas
     for sh, col in ((ws_leeme, "12304A"), (ws, "0B6E66"), (wsf, "1D4F91"), (wsp, "9B2226"), (wsd, "56636F"), (wsl, "B6C3CC")):
         sh.sheet_properties.tabColor = col
+    import os
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    from instilaciones import add_instilaciones
+    add_instilaciones(wb, L, list_ref, demo, F, BORDER, header_cell, FIRST, LAST, VERSION)
     wb.active = 1
     out = f"registro/Registro_CVNMI_{VERSION}{'_DEMO' if demo else ''}.xlsx"
     wb.save(out)
